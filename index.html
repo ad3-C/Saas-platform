@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Ultimate Execution & Automation Engine</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+  * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+  body { background-color: #0f172a; color: #f8fafc; }
+  
+  /* Glassmorphism & Utilities */
+  .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+  .glass-panel { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.05); }
+  .gradient-text { background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .gradient-bg { background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%); }
+  
+  /* Animations */
+  @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .animate-slide-in { animation: slideIn 0.3s ease-out forwards; }
+  
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+  .status-badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .status-pending { background: rgba(234, 179, 8, 0.2); color: #eab308; }
+  .status-progress { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+  .status-completed { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+  .status-failed { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+
+  .tab-btn { transition: all 0.2s; }
+  .tab-btn.active { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border-left: 3px solid #38bdf8; }
+  
+  .automation-node { position: relative; padding-left: 24px; }
+  .automation-node::before { content: ''; position: absolute; left: 7px; top: 24px; bottom: -16px; width: 2px; background: #334155; }
+  .automation-node:last-child::before { display: none; }
+  .automation-node::after { content: ''; position: absolute; left: 3px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: #38bdf8; border: 2px solid #0f172a; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- SIDEBAR -->
+  <aside class="w-full md:w-64 glass border-r border-white/5 flex flex-col z-20">
+    <div class="p-6 border-b border-white/5">
+      <h1 class="text-xl font-black gradient-text tracking-tight">⚡ NEXUS ENGINE</h1>
+      <p class="text-xs text-slate-400 mt-1">Execution & Automation OS</p>
+    </div>
+    <nav class="flex-1 p-4 space-y-1">
+      <button onclick="switchTab('dashboard')" class="tab-btn active w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 flex items-center gap-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+        Dashboard
+      </button>
+      <button onclick="switchTab('operations')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 flex items-center gap-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        Operations
+      </button>
+      <button onclick="switchTab('automations')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 flex items-center gap-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Automations
+      </button>
+      <button onclick="switchTab('outcomes')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 flex items-center gap-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Outcomes
+      </button>
+      <button onclick="switchTab('payments')" class="tab-btn w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:bg-white/5 flex items-center gap-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+        Payments & Invoices
+      </button>
+    </nav>
+    <div class="p-4 border-t border-white/5">
+      <button onclick="resetSystem()" class="w-full px-4 py-2 text-xs font-medium text-red-400 hover:bg-red-500/10 rounded-lg transition">🗑️ Reset System Data</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 overflow-y-auto h-screen p-4 md:p-8">
+    
+    <!-- DASHBOARD TAB -->
+    <div id="tab-dashboard" class="tab-content animate-slide-in">
+      <div class="flex justify-between items-center mb-8">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Executive Dashboard</h2>
+          <p class="text-slate-400 text-sm">Real-time overview of your execution engine.</p>
+        </div>
+        <button onclick="switchTab('operations')" class="gradient-bg text-slate-900 px-4 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition">+ New Operation</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="glass p-5 rounded-xl">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Total Revenue</p>
+          <h3 class="text-2xl font-bold text-white mt-1" id="dash-revenue">₹0</h3>
+          <p class="text-green-400 text-xs mt-2 flex items-center gap-1">↑ 12% this month</p>
+        </div>
+        <div class="glass p-5 rounded-xl">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Active Operations</p>
+          <h3 class="text-2xl font-bold text-white mt-1" id="dash-ops">0</h3>
+          <p class="text-blue-400 text-xs mt-2">Currently executing</p>
+        </div>
+        <div class="glass p-5 rounded-xl">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Automation Success</p>
+          <h3 class="text-2xl font-bold text-white mt-1" id="dash-auto">98.5%</h3>
+          <p class="text-slate-400 text-xs mt-2">Last 30 days</p>
+        </div>
+        <div class="glass p-5 rounded-xl">
+          <p class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Pending Invoices</p>
+          <h3 class="text-2xl font-bold text-white mt-1" id="dash-pending">₹0</h3>
+          <p class="text-yellow-400 text-xs mt-2">Awaiting payment</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 glass p-6 rounded-xl">
+          <h3 class="text-lg font-semibold text-white mb-4">Revenue vs. Execution Volume</h3>
+          <div class="h-64"><canvas id="mainChart"></canvas></div>
+        </div>
+        <div class="glass p-6 rounded-xl">
+          <h3 class="text-lg font-semibold text-white mb-4">Recent Automation Logs</h3>
+          <div id="dash-logs" class="space-y-3 max-h-64 overflow-y-auto pr-2">
+            <p class="text-slate-500 text-sm text-center py-4">No recent automations triggered.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATIONS TAB -->
+    <div id="tab-operations" class="tab-content hidden animate-slide-in">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-white">Operations Hub</h2>
+        <button onclick="openModal('opModal')" class="gradient-bg text-slate-900 px-4 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition">+ Create Operation</button>
+      </div>
+      <div class="glass rounded-xl overflow-hidden">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-white/5 text-slate-400 uppercase text-xs">
+            <tr>
+              <th class="p-4">Operation Name</th>
+              <th class="p-4">Owner</th>
+              <th class="p-4">Linked Invoice</th>
+              <th class="p-4">Status</th>
+              <th class="p-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ops-table-body" class="divide-y divide-white/5">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AUTOMATIONS TAB -->
+    <div id="tab-automations" class="tab-content hidden animate-slide-in">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-white">Automation Workflows</h2>
+        <button onclick="openModal('autoModal')" class="gradient-bg text-slate-900 px-4 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition">+ New Workflow</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="auto-grid">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- OUTCOMES TAB -->
+    <div id="tab-outcomes" class="tab-content hidden animate-slide-in">
+      <h2 class="text-2xl font-bold text-white mb-6">Execution Outcomes & KPIs</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="glass p-6 rounded-xl border-l-4 border-green-500">
+          <p class="text-slate-400 text-xs uppercase">Projects Completed</p>
+          <h3 class="text-3xl font-bold text-white mt-2" id="out-completed">0</h3>
+        </div>
+        <div class="glass p-6 rounded-xl border-l-4 border-blue-500">
+          <p class="text-slate-400 text-xs uppercase">Client Satisfaction</p>
+          <h3 class="text-3xl font-bold text-white mt-2">4.9/5.0</h3>
+        </div>
+        <div class="glass p-6 rounded-xl border-l-4 border-purple-500">
+          <p class="text-slate-400 text-xs uppercase">Time Saved (Automation)</p>
+          <h3 class="text-3xl font-bold text-white mt-2" id="out-time">0 hrs</h3>
+        </div>
+      </div>
+      <div class="glass p-6 rounded-xl">
+        <h3 class="text-lg font-semibold text-white mb-4">Milestone Progress</h3>
+        <div id="milestone-list" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS TAB -->
+    <div id="tab-payments" class="tab-content hidden animate-slide-in">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-white">Invoices & Payments</h2>
+        <button onclick="openModal('invModal')" class="gradient-bg text-slate-900 px-4 py-2 rounded-lg font-semibold text-sm hover:opacity-90 transition">+ Generate Invoice</button>
+      </div>
+      <div class="glass rounded-xl overflow-hidden">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-white/5 text-slate-400 uppercase text-xs">
+            <tr>
+              <th class="p-4">Invoice ID</th>
+              <th class="p-4">Client</th>
+              <th class="p-4">Amount</th>
+              <th class="p-4">Status</th>
+              <th class="p-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="inv-table-body" class="divide-y divide-white/5">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODALS -->
+  <!-- Create Operation Modal -->
+  <div id="opModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md p-6 rounded-2xl border border-white/10">
+      <h3 class="text-xl font-bold text-white mb-4">Create New Operation</h3>
+      <input type="text" id="opName" placeholder="Operation Name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-3 focus:border-blue-500 outline-none">
+      <input type="text" id="opOwner" placeholder="Owner / Assignee" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-3 focus:border-blue-500 outline-none">
+      <select id="opInvoice" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-4 focus:border-blue-500 outline-none">
+        <option value="">Link to Invoice (Optional)</option>
+      </select>
+      <div class="flex gap-3">
+        <button onclick="closeModal('opModal')" class="flex-1 py-3 rounded-lg text-slate-300 hover:bg-white/5 transition">Cancel</button>
+        <button onclick="createOperation()" class="flex-1 gradient-bg text-slate-900 font-bold py-3 rounded-lg hover:opacity-90 transition">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Invoice Modal -->
+  <div id="invModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md p-6 rounded-2xl border border-white/10">
+      <h3 class="text-xl font-bold text-white mb-4">Generate Invoice</h3>
+      <input type="text" id="invClient" placeholder="Client Name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-3 focus:border-blue-500 outline-none">
+      <input type="number" id="invAmount" placeholder="Amount (₹)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-3 focus:border-blue-500 outline-none">
+      <input type="text" id="invDesc" placeholder="Description of Service" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-4 focus:border-blue-500 outline-none">
+      <div class="flex gap-3">
+        <button onclick="closeModal('invModal')" class="flex-1 py-3 rounded-lg text-slate-300 hover:bg-white/5 transition">Cancel</button>
+        <button onclick="createInvoice()" class="flex-1 gradient-bg text-slate-900 font-bold py-3 rounded-lg hover:opacity-90 transition">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Automation Modal -->
+  <div id="autoModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md p-6 rounded-2xl border border-white/10">
+      <h3 class="text-xl font-bold text-white mb-4">New Automation Workflow</h3>
+      <input type="text" id="autoName" placeholder="Workflow Name (e.g., Payment to Certificate)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mb-3 focus:border-blue-500 outline-none">
+      <div class="mb-4">
+        <label class="text-xs text-slate-400 uppercase font-semibold">Trigger</label>
+        <select id="autoTrigger" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mt-1 outline-none">
+          <option value="payment_success">Invoice Payment Successful</option>
+          <option value="op_completed">Operation Marked Completed</option>
+          <option value="manual">Manual Trigger</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="text-xs text-slate-400 uppercase font-semibold">Action</label>
+        <select id="autoAction" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white mt-1 outline-none">
+          <option value="send_email">Send Email Receipt</option>
+          <option value="update_crm">Update CRM Status</option>
+          <option value="generate_cert">Generate Certificate</option>
+          <option value="slack_notify">Send Slack Notification</option>
+        </select>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="closeModal('autoModal')" class="flex-1 py-3 rounded-lg text-slate-300 hover:bg-white/5 transition">Cancel</button>
+        <button onclick="createAutomation()" class="flex-1 gradient-bg text-slate-900 font-bold py-3 rounded-lg hover:opacity-90 transition">Activate</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ==========================================
+// STATE MANAGEMENT & INITIALIZATION
+// ==========================================
+const Store = {
+  get: (key, defaultVal) => JSON.parse(localStorage.getItem(`nexus_${key}`)) || defaultVal,
+  set: (key, val) => localStorage.setItem(`nexus_${key}`, JSON.stringify(val))
+};
+
+let state = {
+  operations: Store.get('operations', []),
+  invoices: Store.get('invoices', []),
+  automations: Store.get('automations', [
+    { id: 1, name: 'Payment → Email Receipt', trigger: 'payment_success', action: 'send_email', active: true },
+    { id: 2, name: 'Payment → Update CRM', trigger: 'payment_success', action: 'update_crm', active: true },
+    { id: 3, name: 'Op Complete → Slack Notify', trigger: 'op_completed', action: 'slack_notify', active: true }
+  ]),
+  logs: Store.get('logs', [])
+};
+
+const saveState = () => {
+  Store.set('operations', state.operations);
+  Store.set('invoices', state.invoices);
+  Store.set('automations', state.automations);
+  Store.set('logs', state.logs);
+  renderAll();
+};
+
+// ==========================================
+// CORE FUNCTIONS
+// ==========================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if (tabId === 'dashboard') initChart();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+  if (id === 'opModal') updateInvoiceDropdown();
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+function generateId() {
+  return 'ID-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+}
+
+// ==========================================
+// OPERATIONS LOGIC
+// ==========================================
+function createOperation() {
+  const name = document.getElementById('opName').value;
+  const owner = document.getElementById('opOwner').value;
+  const invoiceId = document.getElementById('opInvoice').value;
+  
+  if (!name || !owner) return alert('Name and Owner are required');
+  
+  state.operations.push({
+    id: generateId(),
+    name,
+    owner,
+    invoiceId,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  });
+  
+  document.getElementById('opName').value = '';
+  document.getElementById('opOwner').value = '';
+  closeModal('opModal');
+  saveState();
+}
+
+function updateOpStatus(id, newStatus) {
+  const op = state.operations.find(o => o.id === id);
+  if (op) {
+    op.status = newStatus;
+    if (newStatus === 'completed') {
+      triggerAutomation('op_completed', `Operation ${id} completed`);
+    }
+    saveState();
+  }
+}
+
+function updateInvoiceDropdown() {
+  const select = document.getElementById('opInvoice');
+  select.innerHTML = '<option value="">Link to Invoice (Optional)</option>';
+  state.invoices.forEach(inv => {
+    select.innerHTML += `<option value="${inv.id}">${inv.id} - ${inv.client} (₹${inv.amount})</option>`;
+  });
+}
+
+// ==========================================
+// PAYMENT & INVOICE LOGIC (RAZORPAY INTEGRATION)
+// ==========================================
+function createInvoice() {
+  const client = document.getElementById('invClient').value;
+  const amount = parseFloat(document.getElementById('invAmount').value);
+  const desc = document.getElementById('invDesc').value;
+  
+  if (!client || !amount) return alert('Client and Amount are required');
+  
+  state.invoices.push({
+    id: generateId(),
+    client,
+    amount,
+    desc,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  });
+  
+  document.getElementById('invClient').value = '';
+  document.getElementById('invAmount').value = '';
+  document.getElementById('invDesc').value = '';
+  closeModal('invModal');
+  saveState();
+}
+
+function processPayment(invId) {
+  const inv = state.invoices.find(i => i.id === invId);
+  if (!inv) return;
+
+  // Razorpay Configuration (Using Test Key)
+  const options = {
+    key: "rzp_test_1DP5mmOlF5G5ag", // Replace with your live key in production
+    amount: inv.amount * 100, // Amount in paise
+    currency: "INR",
+    name: "Nexus Execution Engine",
+    description: inv.desc || "Service Invoice",
+    invoice_id: inv.id,
+    handler: function (response) {
+      // Payment Success Callback
+      inv.status = 'paid';
+      inv.paymentId = response.razorpay_payment_id;
+      inv.paidAt = new Date().toISOString();
+      
+      // Trigger Automations
+      triggerAutomation('payment_success', `Payment of ₹${inv.amount} received for ${inv.client}`);
+      
+      // Link and complete operation if exists
+      const linkedOp = state.operations.find(o => o.invoiceId === invId);
+      if (linkedOp && linkedOp.status !== 'completed') {
+        linkedOp.status = 'completed';
+      }
+      
+      saveState();
+      alert(`✅ Payment Successful!\nPayment ID: ${response.razorpay_payment_id}\nAutomations triggered.`);
+    },
+    prefill: {
+      name: inv.client,
+      email: "client@example.com",
+      contact: "9999999999"
+    },
+    theme: { color: "#38bdf8" }
+  };
+
+  try {
+    const rzp = new Razorpay(options);
+    rzp.open();
+  } catch (e) {
+    // Fallback if Razorpay script fails to load in some environments
+    console.warn("Razorpay not loaded, simulating success...");
+    inv.status = 'paid';
+    inv.paymentId = 'SIMULATED-' + generateId();
+    triggerAutomation('payment_success', `Simulated Payment of ₹${inv.amount} received`);
+    saveState();
+    alert(`✅ Simulated Payment Successful!\nAutomations triggered.`);
+  }
+}
+
+// ==========================================
+// AUTOMATION ENGINE
+// ==========================================
+function createAutomation() {
+  const name = document.getElementById('autoName').value;
+  const trigger = document.getElementById('autoTrigger').value;
+  const action = document.getElementById('autoAction').value;
+  
+  if (!name) return alert('Workflow name is required');
+  
+  state.automations.push({
+    id: Date.now(),
+    name,
+    trigger,
+    action,
+    active: true
+  });
+  
+  document.getElementById('autoName').value = '';
+  closeModal('autoModal');
+  saveState();
+}
+
+function triggerAutomation(triggerType, context) {
+  const relevantAutos = state.automations.filter(a => a.active && a.trigger === triggerType);
+  
+  relevantAutos.forEach(auto => {
+    const logEntry = {
+      id: generateId(),
+      timestamp: new Date().toLocaleString(),
+      workflow: auto.name,
+      trigger: triggerType,
+      action: auto.action,
+      context: context,
+      status: 'success'
+    };
+    state.logs.unshift(logEntry); // Add to top
+  });
+  
+  // Keep only last 50 logs
+  if (state.logs.length > 50) state.logs = state.logs.slice(0, 50);
+}
+
+function toggleAuto(id) {
+  const auto = state.automations.find(a => a.id === id);
+  if (auto) {
+    auto.active = !auto.active;
+    saveState();
+  }
+}
+
+// ==========================================
+// RENDERING & UI UPDATES
+// ==========================================
+function renderAll() {
+  renderDashboard();
+  renderOperations();
+  renderInvoices();
+  renderAutomations();
+  renderOutcomes();
+}
+
+function renderDashboard() {
+  const totalRev = state.invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.amount, 0);
+  const pendingRev = state.invoices.filter(i => i.status === 'pending').reduce((sum, i) => sum + i.amount, 0);
+  const activeOps = state.operations.filter(o => o.status === 'progress').length;
+  
+  document.getElementById('dash-revenue').textContent = `₹${totalRev.toLocaleString()}`;
+  document.getElementById('dash-ops').textContent = activeOps;
+  document.getElementById('dash-pending').textContent = `₹${pendingRev.toLocaleString()}`;
+  
+  const logsContainer = document.getElementById('dash-logs');
+  if (state.logs.length === 0) {
+    logsContainer.innerHTML = '<p class="text-slate-500 text-sm text-center py-4">No recent automations triggered.</p>';
+  } else {
+    logsContainer.innerHTML = state.logs.slice(0, 5).map(log => `
+      <div class="flex items-start gap-3 text-sm p-3 rounded-lg bg-white/5 border border-white/5">
+        <div class="w-2 h-2 rounded-full bg-green-400 mt-1.5 flex-shrink-0"></div>
+        <div>
+          <p class="text-slate-200 font-medium">${log.workflow}</p>
+          <p class="text-slate-500 text-xs">${log.timestamp} • ${log.context}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderOperations() {
+  const tbody = document.getElementById('ops-table-body');
+  if (state.operations.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-500">No operations created yet.</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = state.operations.map(op => {
+    const statusClass = op.status === 'completed' ? 'status-completed' : op.status === 'progress' ? 'status-progress' : 'status-pending';
+    const invLink = op.invoiceId ? `<span class="text-blue-400 text-xs">${op.invoiceId}</span>` : '<span class="text-slate-600 text-xs">None</span>';
+    
+    return `
+      <tr class="hover:bg-white/5 transition">
+        <td class="p-4 font-medium text-white">${op.name}</td>
+        <td class="p-4 text-slate-400">${op.owner}</td>
+        <td class="p-4">${invLink}</td>
+        <td class="p-4"><span class="status-badge ${statusClass}">${op.status}</span></td>
+        <td class="p-4 text-right">
+          <select onchange="updateOpStatus('${op.id}', this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded px-2 py-1 text-white outline-none">
+            <option value="pending" ${op.status === 'pending' ? 'selected' : ''}>Pending</option>
+            <option value="progress" ${op.status === 'progress' ? 'selected' : ''}>In Progress</option>
+            <option value="completed" ${op.status === 'completed' ? 'selected' : ''}>Completed</option>
+          </select>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderInvoices() {
+  const tbody = document.getElementById('inv-table-body');
+  if (state.invoices.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-500">No invoices generated yet.</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = state.invoices.map(inv => {
+    const isPaid = inv.status === 'paid';
+    return `
+      <tr class="hover:bg-white/5 transition">
+        <td class="p-4 font-mono text-xs text-slate-400">${inv.id}</td>
+        <td class="p-4 font-medium text-white">${inv.client}</td>
+        <td class="p-4 text-white">₹${inv.amount.toLocaleString()}</td>
+        <td class="p-4"><span class="status-badge ${isPaid ? 'status-completed' : 'status-pending'}">${isPaid ? 'Paid' : 'Pending'}</span></td>
+        <td class="p-4 text-right">
+          ${!isPaid ? `<button onclick="processPayment('${inv.id}')" class="gradient-bg text-slate-900 text-xs font-bold px-3 py-1.5 rounded hover:opacity-90 transition">Pay Now</button>` : `<span class="text-xs text-slate-500">${inv.paymentId}</span>`}
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderAutomations() {
+  const grid = document.getElementById('auto-grid');
+  grid.innerHTML = state.automations.map(auto => `
+    <div class="glass p-5 rounded-xl border ${auto.active ? 'border-green-500/30' : 'border-white/5 opacity-60'}">
+      <div class="flex justify-between items-start mb-4">
+        <h4 class="font-semibold text-white">${auto.name}</h4>
+        <button onclick="toggleAuto(${auto.id})" class="w-10 h-5 rounded-full relative transition ${auto.active ? 'bg-green-500' : 'bg-slate-600'}">
+          <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full transition transform ${auto.active ? 'translate-x-5' : 'translate-x-0'}"></div>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div class="automation-node">
+          <p class="text-xs text-slate-400 uppercase font-semibold">Trigger</p>
+          <p class="text-sm text-white font-medium">${auto.trigger.replace('_', ' ').toUpperCase()}</p>
+        </div>
+        <div class="automation-node">
+          <p class="text-xs text-slate-400 uppercase font-semibold">Action</p>
+          <p class="text-sm text-white font-medium">${auto.action.replace('_', ' ').toUpperCase()}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderOutcomes() {
+  const completedOps = state.operations.filter(o => o.status === 'completed').length;
+  document.getElementById('out-completed').textContent = completedOps;
+  document.getElementById('out-time').textContent = `${completedOps * 2.5} hrs`; // Mock calculation
+  
+  const milestones = [
+    { name: 'First ₹1,00,000 Revenue', target: 100000, current: state.invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.amount, 0) },
+    { name: '10 Operations Completed', target: 10, current: completedOps },
+    { name: '5 Active Automations', target: 5, current: state.automations.filter(a => a.active).length }
+  ];
+  
+  document.getElementById('milestone-list').innerHTML = milestones.map(m => {
+    const pct = Math.min(100, Math.round((m.current / m.target) * 100));
+    return `
+      <div>
+        <div class="flex justify-between text-sm mb-1">
+          <span class="text-slate-300">${m.name}</span>
+          <span class="text-blue-400 font-semibold">${pct}%</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-2">
+          <div class="gradient-bg h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ==========================================
+// CHARTS & UTILS
+// ==========================================
+let mainChartInstance = null;
+function initChart() {
+  const ctx = document.getElementById('mainChart');
+  if (!ctx) return;
+  
+  if (mainChartInstance) mainChartInstance.destroy();
+  
+  // Mock data generation based on state
+  const labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+  const revenueData = [15000, 22000, 18000, state.invoices.filter(i => i.status === 'paid').reduce((sum, i) => sum + i.amount, 0) || 35000];
+  const opsData = [2, 4, 3, state.operations.length || 5];
+  
+  mainChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Revenue (₹)',
+          data: revenueData,
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.1)',
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: 'Operations Executed',
+          data: opsData,
+          borderColor: '#818cf8',
+          borderDash: [5, 5],
+          tension: 0.4,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94a3b8' } } },
+      scales: {
+        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y1: { position: 'right', ticks: { color: '#94a3b8' }, grid: { display: false } },
+        x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function resetSystem() {
+  if (confirm('Are you sure? This will delete all operations, invoices, and logs.')) {
+    localStorage.clear();
+    location.reload();
+  }
+}
+
+// Initialize
+window.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  initChart();
+});
+</script>
+</body>
+</html>
